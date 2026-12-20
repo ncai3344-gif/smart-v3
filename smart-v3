@@ -1,0 +1,148 @@
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "SMART"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local main = Instance.new("Frame",gui)
+main.Size = UDim2.fromOffset(650,430)
+main.Position = UDim2.new(.5,-325,.5,-215)
+main.BackgroundColor3 = Color3.fromRGB(12,12,17)
+main.Active = true
+main.Draggable = true
+
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,14)
+local stroke = Instance.new("UIStroke",main)
+stroke.Color = Color3.fromRGB(115,35,255)
+
+local title = Instance.new("TextLabel",main)
+title.Size = UDim2.new(1,-100,0,48)
+title.Position = UDim2.fromOffset(15,0)
+title.BackgroundTransparency = 1
+title.Text = "SMART  |  Blox Fruits"
+title.TextColor3 = Color3.fromRGB(190,130,255)
+title.TextSize = 21
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+local close = Instance.new("TextButton",main)
+close.Size = UDim2.fromOffset(40,35)
+close.Position = UDim2.new(1,-48,0,7)
+close.Text = "X"
+close.TextSize = 20
+close.TextColor3 = Color3.new(1,1,1)
+close.BackgroundColor3 = Color3.fromRGB(65,20,100)
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+local tabs = {"Home","Main","Sub Farm","Sea Event","Player","Settings"}
+local pages = {}
+
+local nav = Instance.new("Frame",main)
+nav.Position = UDim2.fromOffset(10,55)
+nav.Size = UDim2.new(1,-20,0,42)
+nav.BackgroundTransparency = 1
+
+local function page(name)
+    local p = Instance.new("ScrollingFrame",main)
+    p.Position = UDim2.fromOffset(12,105)
+    p.Size = UDim2.new(1,-24,1,-118)
+    p.BackgroundColor3 = Color3.fromRGB(18,18,23)
+    p.BorderSizePixel = 0
+    p.ScrollBarThickness = 4
+    p.Visible = false
+    p.CanvasSize = UDim2.new()
+    local layout = Instance.new("UIListLayout",p)
+    layout.Padding = UDim.new(0,8)
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        p.CanvasSize = UDim2.fromOffset(0,layout.AbsoluteContentSize.Y+10)
+    end)
+    Instance.new("UICorner",p).CornerRadius = UDim.new(0,10)
+    pages[name] = p
+    return p
+end
+
+for _,name in ipairs(tabs) do
+    local b = Instance.new("TextButton",nav)
+    b.Size = UDim2.new(1/#tabs,-4,1,0)
+    b.Position = UDim2.new((table.find(tabs,name)-1)/#tabs,0,0,0)
+    b.Text = name
+    b.TextColor3 = Color3.fromRGB(190,140,255)
+    b.BackgroundColor3 = Color3.fromRGB(30,20,45)
+    b.TextSize = 12
+    Instance.new("UICorner",b).CornerRadius = UDim.new(0,7)
+    local p = page(name)
+    b.MouseButton1Click:Connect(function()
+        for _,v in pairs(pages) do v.Visible = false end
+        p.Visible = true
+    end)
+end
+
+local function label(p,text)
+    local l = Instance.new("TextLabel",p)
+    l.Size = UDim2.new(1,-12,0,35)
+    l.BackgroundColor3 = Color3.fromRGB(30,25,38)
+    l.Text = "   "..text
+    l.TextColor3 = Color3.new(1,1,1)
+    l.TextSize = 14
+    l.Font = Enum.Font.GothamBold
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    Instance.new("UICorner",l).CornerRadius = UDim.new(0,7)
+end
+
+local function toggle(p,text)
+    local b = Instance.new("TextButton",p)
+    b.Size = UDim2.new(1,-12,0,42)
+    b.BackgroundColor3 = Color3.fromRGB(27,27,34)
+    b.Text = text.."     [ OFF ]"
+    b.TextColor3 = Color3.new(1,1,1)
+    b.TextSize = 14
+    b.Font = Enum.Font.Gotham
+    Instance.new("UICorner",b).CornerRadius = UDim.new(0,8)
+    local state = false
+    b.MouseButton1Click:Connect(function()
+        state = not state
+        b.Text = text.."     [ "..(state and "ON" or "OFF").." ]"
+        b.BackgroundColor3 = state
+            and Color3.fromRGB(75,35,130)
+            or Color3.fromRGB(27,27,34)
+    end)
+end
+
+label(pages.Home,"SMART - HOME")
+label(pages.Home,"Giao diện quản lý")
+toggle(pages.Home,"Show Menu")
+
+label(pages.Main,"CHEST FARM")
+toggle(pages.Main,"Start Farming Chest")
+toggle(pages.Main,"Stop If Items")
+toggle(pages.Main,"Auto Hop Server")
+
+label(pages.Main,"BOSS FARM")
+toggle(pages.Main,"Auto Farm Boss")
+toggle(pages.Main,"Get Boss Quest")
+
+label(pages.Main,"TYRANT FARM")
+toggle(pages.Main,"Auto Summon Tyrant")
+
+label(pages["Sub Farm"],"SUB FARM")
+toggle(pages["Sub Farm"],"Auto Farm Material")
+toggle(pages["Sub Farm"],"Auto Farm Bones")
+
+label(pages["Sea Event"],"SEA EVENT")
+toggle(pages["Sea Event"],"Sea Event Settings")
+
+label(pages.Player,"PLAYER SETTINGS")
+toggle(pages.Player,"Walk Speed Display")
+toggle(pages.Player,"Remove Effects")
+
+label(pages.Settings,"SETTINGS")
+toggle(pages.Settings,"Show Notifications")
+toggle(pages.Settings,"Dark Theme")
+
+pages.Home.Visible = true
